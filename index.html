@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iMakeMusic Inc. — Professional Music Production</title>
+  <meta name="description" content="iMakeMusic Inc. — We make your sound legendary. Professional music production." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!--
+    To upgrade to Google reCAPTCHA v2:
+    1. Register: https://www.google.com/recaptcha/admin/create
+    2. Add: <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    3. Replace the <div class="captcha"> block with:
+       <div class="g-recaptcha" data-sitekey="YOUR_SITE_KEY"></div>
+    4. In handleSubmit(): const token = grecaptcha.getResponse();
+       if (!token) { showFeedback('error','Complete the CAPTCHA.'); return; }
+    5. Validate token server-side with your secret key.
+  -->
+</head>
+<body>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="navbar" id="navbar" aria-label="Site navigation">
+    <div class="inner">
+      <!-- Two-tone logo: SOUNDWAVE (white) + STRATEGY (gold) -->
+      <a href="#" class="nav-logo" aria-label="SoundwaveStrategy — home">SOUNDWAVE<span>STRATEGY</span></a>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO ===================== -->
+  <!--
+    Background: img/home-studio.png  (set in style.css .hero::before)
+    Dark moody overlay applied via CSS gradient layered above the image.
+  -->
+  <main class="hero" id="home">
+    <div class="hero-body">
+
+      <!-- Eyebrow -->
+      <p class="hero-eyebrow" aria-hidden="true">Professional Music Production</p>
+
+      <!-- Main headline -->
+      <h1>Crafting <em>Legendary</em><br />Sound &amp; Digital<br />Solutions</h1>
+
+      <!-- Gold divider -->
+      <hr class="hero-rule" aria-hidden="true" />
+
+      <!-- ===================== CONTACT FORM ===================== -->
+      <div class="form-wrap" id="contact-form">
+
+        <div id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+
+        <form id="contact-form-el" action="https://formspree.io/f/mlgkwgag" method="POST" novalidate>
+
+          <!-- Row 1: Name + Email -->
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Name</label>
+              <input
+                type="text" id="name" name="name"
+                placeholder="Your name"
+                autocomplete="name" required
+              />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input
+                type="email" id="email" name="email"
+                placeholder="you@example.com"
+                autocomplete="email" required
+              />
+            </div>
+          </div>
+
+          <!-- Row 2: Message -->
+          <div class="field field-message">
+            <label for="message">Message</label>
+            <textarea
+              id="message" name="message"
+              placeholder="Tell us about your project…"
+              required
+            ></textarea>
+          </div>
+
+          <!-- Row 3: CAPTCHA + Submit -->
+          <!--
+            Math CAPTCHA — pure HTML/JS, no API key needed.
+            Generates a random arithmetic question on load
+            and whenever the refresh button is clicked.
+            See <head> comment to swap in Google reCAPTCHA v2.
+          -->
+          <div class="form-bottom">
+            <div class="captcha" role="group" aria-label="Human verification">
+
+              <span class="captcha-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+
+              <span class="captcha-q" id="captcha-q">
+                <strong id="captcha-display">Loading…</strong>
+              </span>
+
+              <input
+                type="number"
+                class="captcha-answer"
+                id="captcha-answer"
+                name="captcha"
+                placeholder="?"
+                min="0" max="99"
+                autocomplete="off"
+                aria-labelledby="captcha-q"
+                aria-required="true"
+              />
+
+              <button
+                type="button"
+                class="captcha-refresh"
+                id="captcha-refresh"
+                title="New question"
+                aria-label="Generate a new verification question"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"/>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+              </button>
+
+            </div>
+
+            <button type="submit" class="btn-submit" id="submit-btn">
+              Send&nbsp;Message
+            </button>
+          </div>
+
+          <!-- Captcha status lives outside the flex row so it doesn't push layout -->
+          <span class="captcha-status" id="captcha-status" aria-live="polite"></span>
+
+        </form>
+      </div>
+      <!-- /form-wrap -->
+
+    </div><!-- /hero-body -->
+
+    <p class="legal">&copy; <span id="year"></span> iMakeMusic Inc. All rights reserved.</p>
+
+  </main>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <script>
+    /* ---- Copyright year ---- */
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---- Navbar: transparent → frosted on scroll ---- */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    /* ============================================================
+       Math CAPTCHA
+       Random addition or subtraction, operands 2–15.
+       Validates inline on input; re-checked on submit.
+       ============================================================ */
+    const captchaDisplay = document.getElementById('captcha-display');
+    const captchaInput   = document.getElementById('captcha-answer');
+    const captchaStatus  = document.getElementById('captcha-status');
+
+    let correctAnswer = 0;
+
+    function newCaptcha() {
+      const add = Math.random() > 0.45;
+      let a, b;
+      if (add) {
+        a = Math.floor(Math.random() * 13) + 2;
+        b = Math.floor(Math.random() * 13) + 2;
+        correctAnswer = a + b;
+        captchaDisplay.textContent = `${a} + ${b} = ?`;
+      } else {
+        a = Math.floor(Math.random() * 10) + 6;
+        b = Math.floor(Math.random() * (a - 1)) + 1;
+        correctAnswer = a - b;
+        captchaDisplay.textContent = `${a} \u2212 ${b} = ?`;
+      }
+      captchaInput.value = '';
+      captchaStatus.className = 'captcha-status';
+      captchaStatus.textContent = '';
+    }
+
+    newCaptcha();
+    document.getElementById('captcha-refresh').addEventListener('click', newCaptcha);
+
+    captchaInput.addEventListener('input', () => {
+      const v = captchaInput.value.trim();
+      if (!v) { captchaStatus.className = 'captcha-status'; captchaStatus.textContent = ''; return; }
+      if (parseInt(v, 10) === correctAnswer) {
+        captchaStatus.className = 'captcha-status ok';
+        captchaStatus.textContent = 'Verified';
+      } else {
+        captchaStatus.className = 'captcha-status err';
+        captchaStatus.textContent = 'Incorrect — try again';
+      }
+    });
+
+    /* ============================================================
+       Form — validation & submission stub
+       Replace the setTimeout with fetch('/api/contact', {...})
+       ============================================================ */
+    const form       = document.getElementById('contact-form-el');
+    const feedback   = document.getElementById('form-feedback');
+    const submitBtn  = document.getElementById('submit-btn');
+
+    function showFeedback(type, msg) {
+      feedback.className = `form-feedback ${type}`;
+      feedback.textContent = msg;
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      showFeedback('', '');
+
+      const name    = document.getElementById('name').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+
+      if (!name || !email || !message) {
+        showFeedback('error', 'Please fill in all fields.');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFeedback('error', 'Please enter a valid email address.');
+        return;
+      }
+      if (isNaN(parseInt(captchaInput.value, 10)) ||
+          parseInt(captchaInput.value, 10) !== correctAnswer) {
+        showFeedback('error', 'Incorrect verification answer. A new question has been generated.');
+        newCaptcha();
+        captchaInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+
+      fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      })
+      .then(res => {
+        if (res.ok) {
+          showFeedback('success', "Message sent — we'll be in touch soon.");
+          form.reset();
+          newCaptcha();
+        } else {
+          showFeedback('error', 'Something went wrong. Please try again.');
+        }
+      })
+      .catch(() => {
+        showFeedback('error', 'Network error. Please check your connection and try again.');
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Message';
+      });
+    });
+  </script>
+
+</body>
+</html>
